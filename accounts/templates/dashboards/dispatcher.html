@@ -18,6 +18,16 @@
             <h2 class="text-xl font-bold text-slate-800">Welcome, Dispatcher {{ request.user.username }}!</h2>
             <p class="text-slate-500 text-sm mt-1">Manage fleet routes, assign trucks, and track shipments here.</p>
         </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h2 class="text-lg font-semibold text-white">Dispatch & Fleet Operations</h2>
+    <p class="text-sm text-slate-400">Review incoming client bookings, assign drivers, and monitor transit status.</p>
+  </div>
+  <a href="{% url 'shipment_list' %}" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">
+    Manage All Shipments
+  </a>
+</div>
     </main>
 </body>
 </html>
