@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ action }} | TruckLink</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div class="max-w-xl mx-auto px-4 py-10">
+    <div class="mb-6 flex items-center justify-between">
+      <h1 class="text-2xl font-bold text-white">{{ action }}</h1>
+      <a href="{% url 'shipment_list' %}" class="text-sm text-slate-400 hover:text-white">← Back to Shipments</a>
+    </div>
+
+    {% if messages %}
+      <div class="space-y-2 mb-6">
+        {% for message in messages %}
+          <div class="px-4 py-3 rounded-lg text-sm {% if message.tags == 'error' %}bg-red-900/60 border border-red-700 text-red-200{% else %}bg-emerald-900/60 border border-emerald-700 text-emerald-200{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="p-3 rounded-lg bg-red-900/60 border border-red-700 text-red-200 text-sm">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div>
+          <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-1">
+            {{ field.label }}
+          </label>
+          <div class="[&_input]:w-full [&_input]:rounded-lg [&_input]:bg-slate-800 [&_input]:border [&_input]:border-slate-700 [&_input]:px-3 [&_input]:py-2 [&_input]:text-white [&_select]:w-full [&_select]:rounded-lg [&_select]:bg-slate-800 [&_select]:border [&_select]:border-slate-700 [&_select]:px-3 [&_select]:py-2 [&_select]:text-white [&_textarea]:w-full [&_textarea]:rounded-lg [&_textarea]:bg-slate-800 [&_textarea]:border [&_textarea]:border-slate-700 [&_textarea]:px-3 [&_textarea]:py-2 [&_textarea]:text-white">
+            {{ field }}
+          </div>
+          {% if field.errors %}
+            <p class="mt-1 text-xs text-rose-400">{{ field.errors|striptags }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <a href="{% url 'shipment_list' %}" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm text-slate-200">
+          Cancel
+        </a>
+        <button type="submit" class="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">
+          Save Shipment
+        </button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

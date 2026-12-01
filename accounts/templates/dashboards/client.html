@@ -18,6 +18,21 @@
             <h2 class="text-xl font-bold text-slate-800">Welcome, Client {{ request.user.username }}!</h2>
             <p class="text-slate-500 text-sm mt-1">Book new cargo shipments and track your active cargo live.</p>
         </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h3 class="text-lg font-bold text-slate-800">Cargo & Shipment Bookings</h3>
+                <p class="text-slate-500 text-sm mt-1">Create a new cargo booking or manage your existing shipments.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="{% url 'shipment_create' %}" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm px-4 py-2 rounded-lg transition">
+                    + Book New Shipment
+                </a>
+                <a href="{% url 'shipment_list' %}" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-4 py-2 rounded-lg transition">
+                    My Shipments
+                </a>
+            </div>
+        </div>
     </main>
 </body>
 </html>
