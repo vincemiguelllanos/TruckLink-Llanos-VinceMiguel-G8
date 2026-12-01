@@ -17,6 +17,16 @@
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
             <h2 class="text-xl font-bold text-slate-800">Welcome, Driver {{ request.user.username }}!</h2>
             <p class="text-slate-500 text-sm mt-1">View your assigned trips, road manifests, and delivery status updates here.</p>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h2 class="text-lg font-semibold text-white">Assigned Shipments</h2>
+    <p class="text-sm text-slate-400">View your assigned routes and update delivery status.</p>
+  </div>
+  <a href="{% url 'shipment_list' %}" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">
+    View Assigned Shipments
+  </a>
+</div>
         </div>
     </main>
 </body>
