@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import ClientShipmentForm, DispatcherShipmentForm, DriverStatusForm, get_user_role
 from .models import Shipment
@@ -44,11 +46,17 @@ def shipment_create(request):
     if request.method == "POST":
         form = ClientShipmentForm(request.POST)
         if form.is_valid():
-            shipment = form.save(commit=False)
-            shipment.client = request.user
-            shipment.save()
-            messages.success(request, f"Shipment {shipment.tracking_code} created successfully.")
-            return redirect("shipment_detail", pk=shipment.pk)
+            try:
+                with transaction.atomic():
+                    shipment = form.save(commit=False)
+                    shipment.client = request.user
+                    shipment.save()
+                messages.success(request, f"Shipment {shipment.tracking_code} created successfully.")
+                return redirect("shipment_detail", pk=shipment.pk)
+            except ValidationError as exc:
+                for field, errs in exc.message_dict.items():
+                    for err in errs:
+                        form.add_error(field if field in form.fields else None, err)
         messages.error(request, "Please correct the errors below.")
     else:
         form = ClientShipmentForm()
@@ -60,6 +68,10 @@ def shipment_create(request):
 def shipment_update(request, pk):
     shipment = get_object_or_404(Shipment, pk=pk)
     role = get_user_role(request.user)
+
+    if shipment.status in (Shipment.Status.DELIVERED, Shipment.Status.CANCELLED) and not request.user.is_superuser:
+        messages.error(request, f"Shipment {shipment.tracking_code} is {shipment.get_status_display()} and cannot be modified.")
+        return redirect("shipment_detail", pk=shipment.pk)
 
     if role == "DISPATCHER" or request.user.is_superuser:
         form_class = DispatcherShipmentForm
@@ -76,9 +88,18 @@ def shipment_update(request, pk):
     if request.method == "POST":
         form = form_class(request.POST, instance=shipment)
         if form.is_valid():
-            form.save()
-            messages.success(request, f"Shipment {shipment.tracking_code} updated successfully.")
-            return redirect("shipment_detail", pk=shipment.pk)
+            try:
+                with transaction.atomic():
+                    locked_shipment = Shipment.objects.select_for_update().get(pk=shipment.pk)
+                    form = form_class(request.POST, instance=locked_shipment)
+                    if form.is_valid():
+                        form.save()
+                        messages.success(request, f"Shipment {locked_shipment.tracking_code} updated successfully.")
+                        return redirect("shipment_detail", pk=locked_shipment.pk)
+            except ValidationError as exc:
+                for field, errs in exc.message_dict.items():
+                    for err in errs:
+                        form.add_error(field if field in form.fields else None, err)
         messages.error(request, "Please fix the validation errors below.")
     else:
         form = form_class(instance=shipment)
@@ -103,9 +124,14 @@ def shipment_delete(request, pk):
         return redirect("shipment_detail", pk=shipment.pk)
 
     if request.method == "POST":
-        code = shipment.tracking_code
-        shipment.delete()
-        messages.success(request, f"Shipment {code} has been deleted.")
-        return redirect("shipment_list")
+        try:
+            with transaction.atomic():
+                code = shipment.tracking_code
+                shipment.delete()
+            messages.success(request, f"Shipment {code} has been deleted.")
+            return redirect("shipment_list")
+        except ProtectedError:
+            messages.error(request, "This shipment cannot be deleted because related records depend on it.")
+            return redirect("shipment_detail", pk=shipment.pk)
 
     return render(request, "shipments/shipment_confirm_delete.html", {"shipment": shipment})
